@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Validacion Asincrona de Usuario</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                padding: 20px;
+            }
+            input {
+                margin: 5px 0;
+                padding: 5px;
+            }
+            button {
+                padding: 6px 12px;
+                cursor: pointer;
+            }
+            #mensaje {
+                margin-top: 15px;
+                font-weight: bold;
+            }
+            .error {
+                color: red;
+            }
+            .exito {
+                color: green;
+            }
+        </style>
+    </head>
+    <body>
+        
+  
+    <h2>Formulario de Usuario</h2>
+
+    <label>Nombre:</label><br>
+    <input type="text" id="nombre"><br>
+
+    <label>Edad:</label><br>
+    <input type="number" id="edad"><br><br>
+
+    <button onclick="iniciarProceso()">Enviar</button>
+
+<p id="mensaje"></p>
+
+<script>
+
+
+//CALLBACK
+
+function procesarFormulario(nombre, edad, callback) {
+
+    if (nombre.trim() === "" || edad.trim() === "") {
+        mostrarMensaje("Todos los campos deben tener informacion.", "error");
+        return;
+    }
+
+    //  ejecuta callback 
+    callback(nombre, edad);
+}
+
+
+
+// PROMESA
+
+function validarEdadAsync(edad) {
+
+    return new Promise((resolve, reject) => {
+
+        setTimeout(() => {
+
+            if (!isNaN(edad) && Number(edad) > 0) {
+                resolve("Edad valida");
+            } else {
+                reject("Edad no valida, debe ser un numero positivo.");
+            }
+
+        }, 2000); // espera 2 segundos
+
+    });
+}
+
+
+
+// PARTE 3 - ASYNC / AWAIT
+async function iniciarProceso() {
+
+    const nombre = document.getElementById("nombre").value;
+    const edad = document.getElementById("edad").value;
+
+    procesarFormulario(nombre, edad, async function(nombreValido, edadValida) {
+
+        try {
+
+            mostrarMensaje("Validando informacion...", "");
+
+            // Esperar a la promesa
+            await validarEdadAsync(edadValida);
+
+            let resultado = "";
+
+            if (edadValida >= 18) {
+                resultado = nombreValido + " es mayor de edad.";
+            } else {
+                resultado = nombreValido + " es menor de edad.";
+            }
+
+            mostrarMensaje(resultado, "exito");
+
+        } catch (error) {
+
+            mostrarMensaje(error, "error");
+
+        }
+
+    });
+}
+
+function mostrarMensaje(texto, tipo) {
+
+    const mensaje = document.getElementById("mensaje");
+    mensaje.className = tipo;
+    mensaje.textContent = texto;
+
+}
+
+</script>
+  </body>
+</html>
